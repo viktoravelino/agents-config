@@ -17,7 +17,7 @@ const usage = `Usage: ./install [options]
 
 Links this repo's shared config into Claude Code, Codex, GitHub Copilot and
 IBM Bob, and generates Codex agents from the Claude agent files. Installs the
-user-wide MCP servers: a plugin for Codex and Copilot, and
+selected MCP servers: a generated plugin for Claude, Codex and Copilot, and
 ~/.bob/settings/mcp.json for Bob. Prompts on the first run. Later runs reuse
 the saved selection (~/.config/agents-config/state.json).
 

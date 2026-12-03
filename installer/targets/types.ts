@@ -42,6 +42,8 @@ export type Target = {
   install: { [K in Kind]?: Installer<K> };
   /** Artifacts that depend on the whole selection rather than on one item. */
   extras?(items: ItemSelection, ctx: Context): Artifact[];
+  /** Kinds that `extras` installs, so the prompt offers them for this target. */
+  extraKinds?: Kind[];
 };
 
 /** Builds the artifact for an item, or undefined when the target skips its kind. */

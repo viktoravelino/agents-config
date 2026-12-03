@@ -23,7 +23,7 @@ beforeEach(() => {
   skill("alpha", "name: alpha\ndescription: Does alpha.\nmetadata:\n  requires: [beta]");
   skill("beta", "name: beta\ndescription: Does beta.");
   put("shared/agents/quick.md", "---\nname: quick\ndescription: Fast.\n---\n");
-  put("shared/plugins/mcp/.mcp.json", goodMcp);
+  put("shared/mcp.json", goodMcp);
   put("shared/plugins/mcp/.claude-plugin/plugin.json", JSON.stringify({ name: "mcp" }));
   put(
     ".claude-plugin/marketplace.json",
@@ -71,7 +71,7 @@ test("agent name differs from file stem", () => {
 });
 
 test("MCP server has no command or url", () => {
-  put("shared/plugins/mcp/.mcp.json", JSON.stringify({ mcpServers: { a: { args: [] } } }));
+  put("shared/mcp.json", JSON.stringify({ mcpServers: { a: { args: [] } } }));
   expect(lines()).toEqual([expect.stringContaining('server "a" has no command or url')]);
 });
 

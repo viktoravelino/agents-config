@@ -91,7 +91,7 @@ function checkAgent(file: string, fail: Report) {
   if (str(fm.data.description) === undefined) fail(file, "missing or empty description");
 }
 
-/** Checks the MCP plugin server list. */
+/** Checks the MCP server list. */
 function checkMcp(file: string, fail: Report) {
   if (!existsSync(file)) return fail(file, "file is missing");
   const json = readJson(file);
@@ -156,7 +156,7 @@ export function checkRepo(root: string): Finding[] {
     }
   }
 
-  checkMcp(join(root, "shared", "plugins", "mcp", ".mcp.json"), fail);
+  checkMcp(join(root, "shared", "mcp.json"), fail);
   checkMarketplace(root, fail);
   return findings;
 }

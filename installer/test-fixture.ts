@@ -79,7 +79,7 @@ export function createFixture(): Fixture {
   put(join(repo, ".claude-plugin", "marketplace.json"), JSON.stringify({ name: "agents-config", plugins: [{ name: "mcp", source: "./shared/plugins/mcp" }] }));
   put(join(plugin, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "mcp" }));
   put(
-    join(plugin, ".mcp.json"),
+    join(repo, "shared", "mcp.json"),
     JSON.stringify({ mcpServers: { local: { command: "tool", args: ["serve"] }, remote: { type: "http", url: "https://example.test/mcp" } } }),
   );
   mkdirSync(join(root, "home"));

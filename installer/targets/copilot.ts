@@ -40,19 +40,20 @@ export const copilot: Target = {
   install: {
     instructions: (item, { home }) => ({ kind: "symlink", path: join(home, ".copilot", "copilot-instructions.md"), source: item.source }),
     skills: agentsSkills,
-    mcp: mcpPluginFor("copilot"),
     agents: (item, { home }) => ({ kind: "symlink", path: join(home, ".copilot", "agents", basename(item.source)), source: item.source }),
   },
-  extras: (items, ctx) =>
-    items.agents.length > 0 && appInstalled(ctx, vscodeApp)
-      ? [
-          {
-            kind: "json-setting",
-            path: vscodeSettings(ctx.home),
-            keyPath: ["chat.agentFilesLocations", "~/.copilot/agents"],
-            value: false,
-            note: "VS Code reads ~/.claude/agents already",
-          },
-        ]
-      : [],
+  extraKinds: ["mcp"],
+  extras: (items, ctx) => {
+    const artifacts = mcpPluginFor("copilot")(items, ctx);
+    if (items.agents.length > 0 && appInstalled(ctx, vscodeApp)) {
+      artifacts.push({
+        kind: "json-setting",
+        path: vscodeSettings(ctx.home),
+        keyPath: ["chat.agentFilesLocations", "~/.copilot/agents"],
+        value: false,
+        note: "VS Code reads ~/.claude/agents already",
+      });
+    }
+    return artifacts;
+  },
 };

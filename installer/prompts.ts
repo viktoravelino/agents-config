@@ -144,7 +144,7 @@ export async function promptSelection(
   if (servers.length && supported.has("mcp")) {
     items.mcp = answer(
       await multiselect({
-        message: "MCP servers (Claude gets all of them from its settings; Codex and Copilot install the whole plugin)",
+        message: "MCP servers (Claude, Codex and Copilot share one plugin with the selected servers)",
         options: servers.map((i) => ({ value: i.name, label: i.name, hint: short(i.description) })),
         initialValues: current.items.mcp.filter((n) => servers.some((s) => s.name === n)),
         required: false,

@@ -1,8 +1,9 @@
 import { basename, join } from "node:path";
 import { detectBinary } from "./detect.ts";
+import { mcpForClaude } from "./shared.ts";
 import type { Target } from "./types.ts";
 
-/** Claude Code: everything is a symlink into the repo. */
+/** Claude Code: everything is a symlink into the repo, except the generated MCP server list. */
 export const claude: Target = {
   id: "claude",
   label: "Claude Code",
@@ -14,4 +15,6 @@ export const claude: Target = {
     agents: (item, { home }) => ({ kind: "symlink", path: join(home, ".claude", "agents", basename(item.source)), source: item.source }),
     rules: (item, { home }) => ({ kind: "symlink", path: join(home, ".claude", "rules", basename(item.source)), source: item.source }),
   },
+  extras: mcpForClaude,
+  extraKinds: ["mcp"],
 };

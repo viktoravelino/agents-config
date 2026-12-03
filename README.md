@@ -15,8 +15,9 @@ shared/agents/<name>.md  -> ~/.claude/agents/<name>.md,
                             and a generated ~/.codex/agents/<name>.toml
 shared/settings.json     -> ~/.claude/settings.json  (Claude only)
 shared/rules/<name>.md   -> ~/.claude/rules/<name>.md  (Claude only)
-shared/plugins/mcp/      Claude plugin with the user-wide MCP servers. Also a
-                         plugin in Codex and Copilot, and merged into
+shared/mcp.json          the user-wide MCP servers. The selected ones go into
+                         a generated shared/plugins/mcp/.mcp.json (a plugin
+                         for Claude, Codex and Copilot) and into
                          ~/.bob/settings/mcp.json
 ```
 
@@ -117,21 +118,27 @@ everything (MCP servers included). `headless` is Claude only.
 
 ## MCP servers
 
-User-wide MCP servers live in `shared/plugins/mcp/.mcp.json`, not in
-`~/.claude.json`, because Claude Code rewrites that file constantly. Each
-server is an `mcp` item in the installer. The OAuth servers authenticate once
-per tool. This is how the servers arrive in each tool:
+User-wide MCP servers live in `shared/mcp.json`, not in `~/.claude.json`,
+because Claude Code rewrites that file constantly. Each server is an `mcp` item
+in the installer, so each machine picks its own servers. The OAuth servers
+authenticate once per tool.
 
-- Claude: through the settings kind. The repo root is a local marketplace
+Claude, Codex and Copilot read the plugin in `shared/plugins/mcp/`. The
+installer generates its `.mcp.json` with only the selected servers. The file is
+gitignored, so each checkout keeps its own. Run `./install` after you edit
+`shared/mcp.json` or change the selection. To drop a server on one machine, run
+`./install --edit` there and deselect it.
+
+This is how the servers arrive in each tool:
+
+- Claude: the repo root is a local marketplace
   (`.claude-plugin/marketplace.json`). `shared/settings.json` registers it and
   enables `mcp@agents-config`. Claude reads the plugin from the checkout, and
-  the servers show up as `plugin:mcp:<name>`. This is not a separate step, so
-  the installer does not offer `mcp` for Claude alone.
+  the servers show up as `plugin:mcp:<name>`.
 - Codex: `codex plugin marketplace add <checkout>`, then
   `codex plugin add mcp@agents-config`. Codex copies the plugin into
   `$CODEX_HOME/plugins/cache`. So the installer reinstalls it when the plugin
-  content hash changes (`~` in the plan). Run `./install` after you edit the
-  plugin. `codex mcp list` shows the servers.
+  content hash changes (`~` in the plan). `codex mcp list` shows the servers.
 - Copilot CLI: `copilot plugin marketplace add <checkout>`, then
   `copilot plugin install mcp@agents-config`. Copilot reads the plugin live
   from the checkout, with no copy and no reinstall. `copilot mcp list` shows
@@ -142,11 +149,10 @@ per tool. This is how the servers arrive in each tool:
   becomes `${env:VAR}`, and stdio entries pass through.
 
 Codex and Copilot write their own config. The installer never edits it. It
-honors `CODEX_HOME` and `COPILOT_HOME` because it only runs the CLIs. For
-these two tools, the plugin is all-or-nothing: when you select any server, the
-installer installs the whole plugin. Bob follows the per-server selection.
-When you deselect everything, the installer uninstalls the plugin and drops
-the `agents-config` marketplace registration. If the CLI cannot run, the
+honors `CODEX_HOME` and `COPILOT_HOME` because it only runs the CLIs. When
+you deselect everything, the installer deletes the generated file, uninstalls
+the plugin and drops the `agents-config` marketplace registration. If the CLI
+cannot run, the
 installer skips the plugin step and prints a notice. Links and file merges
 still apply. If the `agents-config` marketplace name already points
 elsewhere, the step fails. The installer still applies and saves the rest of
@@ -236,7 +242,7 @@ Codex, GitHub Copilot and IBM Bob:
   mapping. `metadata.requires` names existing skills.
 - Each agent file has a `name` that equals the file name, and a
   `description`.
-- `shared/plugins/mcp/.mcp.json` gives each server a `command` or a `url`.
+- `shared/mcp.json` gives each server a `command` or a `url`.
 - `.claude-plugin/marketplace.json` points to plugins that exist and have the
   same name.
 

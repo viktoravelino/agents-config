@@ -80,7 +80,7 @@ export function discoverCatalog(repo: string): Catalog {
     items.push({ kind: "rules", name, description: firstHeading(body) ?? name, source });
   }
 
-  const mcpFile = join(shared, "plugins", "mcp", ".mcp.json");
+  const mcpFile = join(shared, "mcp.json");
   if (existsSync(mcpFile)) {
     for (const [name, server] of Object.entries(parseMcpServers(readFileSync(mcpFile, "utf8")))) {
       items.push({ kind: "mcp", name, description: describeMcpServer(server), source: mcpFile, server });

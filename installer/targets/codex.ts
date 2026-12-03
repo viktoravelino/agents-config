@@ -15,7 +15,6 @@ export const codex: Target = {
   install: {
     instructions: (item, { home }) => ({ kind: "symlink", path: join(home, ".codex", "AGENTS.md"), source: item.source }),
     skills: agentsSkills,
-    mcp: mcpPluginFor("codex"),
     agents: (item, { home }) => ({
       kind: "file",
       path: join(home, ".codex", "agents", `${item.name}.toml`),
@@ -24,4 +23,6 @@ export const codex: Target = {
       ...(builtInAgents.has(item.name) && { note: "overrides the Codex built-in agent" }),
     }),
   },
+  extras: mcpPluginFor("codex"),
+  extraKinds: ["mcp"],
 };

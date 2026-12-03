@@ -112,7 +112,8 @@ test("a failed step does not stop the plan, and owned records survive it", () =>
 
   const result = applyPlan(next, ctx.run);
   expect(result.failures).toEqual([expect.stringMatching(/already points at/), expect.stringContaining("ENOENT")]);
-  expect(result.owned).toHaveLength(owned.length + 1);
+  // The generated .mcp.json and the failed removal record join the earlier records.
+  expect(result.owned).toHaveLength(owned.length + 2);
   expect(result.owned).toContainEqual(removal);
   expect(result.owned.some((o) => o.kind === "cli-plugin")).toBe(false);
   expect(fx.cli.state.codex.plugins.size).toBe(0);

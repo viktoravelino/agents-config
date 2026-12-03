@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, realpathSync } from "node:fs";
-import { join, relative } from "node:path";
+import { readFileSync, realpathSync } from "node:fs";
+import { join } from "node:path";
 
 export type CommandResult = { code: number; stdout: string; stderr: string };
 
@@ -155,23 +155,19 @@ function manifestName(file: string): string {
   return name;
 }
 
-/** Every file under `dir`, in a stable order. */
-function filesUnder(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true })
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .flatMap((entry) => (entry.isDirectory() ? filesUnder(join(dir, entry.name)) : [join(dir, entry.name)]));
-}
-
-/** The repo's MCP plugin: its ids and a content hash over the plugin directory and the marketplace manifest. */
-export function mcpPlugin(repo: string): { id: string; marketplace: string; hash: string } {
+/**
+ * The repo's MCP plugin: its ids and a content hash over the marketplace
+ * manifest, the plugin manifest and the generated `.mcp.json` content. The
+ * hash uses the content to write, so the plan sees a change before apply.
+ */
+export function mcpPlugin(repo: string, mcpContent: string): { id: string; marketplace: string; hash: string } {
   const manifest = join(repo, ".claude-plugin", "marketplace.json");
-  const pluginDir = join(repo, "shared", "plugins", "mcp");
+  const pluginManifest = join(repo, "shared", "plugins", "mcp", ".claude-plugin", "plugin.json");
   const marketplace = manifestName(manifest);
-  const plugin = manifestName(join(pluginDir, ".claude-plugin", "plugin.json"));
+  const plugin = manifestName(pluginManifest);
 
   const hash = createHash("sha256");
-  for (const file of [manifest, ...filesUnder(pluginDir)]) {
-    hash.update(relative(repo, file)).update("\0").update(readFileSync(file)).update("\0");
-  }
+  for (const file of [manifest, pluginManifest]) hash.update(readFileSync(file)).update("\0");
+  hash.update(mcpContent);
   return { id: `${plugin}@${marketplace}`, marketplace, hash: hash.digest("hex") };
 }
